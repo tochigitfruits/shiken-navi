@@ -38,7 +38,9 @@ for (const p of PAGES) {
       await openView(page, p, 'guide');
       // 1画面に1つの質問。押すたびに画面が変わるので、何回かに分けて押していく
       for (let round = 0; round < 10; round++) {
-        const n = await explore(page, watch, { name: `ガイド（${round + 1}回目）`, skip: SKIP, maxClicks: 8, stateKey: viewOf, restore: null });
+        // ガイドから別の画面に移ったら、ガイドを開き直して続ける（ガイドの進み具合は端末に残る）
+        const n = await explore(page, watch, { name: `ガイド（${round + 1}回目）`, skip: SKIP, maxClicks: 8, maxRestores: 3, stateKey: viewOf,
+          restore: async pg => { await freshGoto(pg, `${p.path}#guide`); } });
         if (!n || (await viewOf(page)) !== 'v-guide') break;
       }
     });
