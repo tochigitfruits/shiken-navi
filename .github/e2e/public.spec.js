@@ -1,5 +1,6 @@
 // 公開中のページ（GitHub Pages）を開いて、表示と例題が動くかを確かめる
-const { test, expect, freshGoto } = require('./harness');
+const { test, expect, freshGoto, checkServedFiles } = require('./harness');
+const ROOT = require('path').resolve(__dirname, '..', '..');
 test.use({ siteOrigin: 'https://tochigitfruits.github.io' });
 
 const URLS = [
@@ -10,6 +11,7 @@ for (const u of URLS) {
   test(`公開ページ：${u.name}`, async ({ page, watch }) => {
     const res = await page.goto(u.url, { waitUntil: 'load' });
     expect(res && res.status(), '公開ページが開ける').toBeLessThan(400);
+    await checkServedFiles(page, watch, ROOT);
     await expect(page).toHaveTitle(/試験設計ナビ/);
     await page.locator('#tosChk').check();
     await page.locator('#tosGo').click();
