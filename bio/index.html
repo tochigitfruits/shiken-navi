@@ -226,6 +226,23 @@ body.v-guide .grid,body.v-guide #presets,body.v-guide #entry,body.v-guide #scope
 .done{border-color:var(--gold)}
 @media print{body{background:#fff}header.top,footer,#docView .dbar,#docForm,#detailBar,#entry,#guide,#mainGrid,#scope,#tosBox{display:none!important}#docView .grid{display:block}#docPrev{border:none;box-shadow:none;padding:0}}
 
+
+/* 2026-12-17：スマホ・タブレットで指で押しやすく／スマホでは例題を折りたたむ */
+.presets .pfold{display:none;font-weight:700}
+@media (max-width:720px),(pointer:coarse){
+  select,input[type=number],input[type=text]{min-height:40px}
+  input[type=checkbox],input[type=radio]{width:20px;height:20px;flex:none}
+  .chk input,.opt input{margin-top:0}
+  .btn{min-height:36px}
+  .ab .docbar select{min-height:36px}
+  footer summary{padding:8px 0}
+}
+@media (max-width:720px){
+  header.top{padding-block:14px 14px}
+  .presets>span{display:none}
+  .presets .pfold{display:inline-flex}
+  .presets:not(.open) button[data-k]:not(.on),.presets:not(.open) small{display:none}
+}
 </style>
 </head>
 <body class="v-entry">
@@ -476,6 +493,11 @@ body.v-guide .grid,body.v-guide #presets,body.v-guide #entry,body.v-guide #scope
   <p>例題と例の名前・数値はすべて架空です。入力した内容はブラウザの中だけで処理され、端末の外には送られません（入力の保存先はこの端末のブラウザです）。</p>
   <details><summary>変更履歴</summary>
     <dl>
+      <dt>ver. 2.4.3（2026-12-17）</dt>
+      <dd><ul>
+        <li>スマホ・タブレットで、選択欄・チェック・ボタンを指で押しやすい大きさにした</li>
+        <li>スマホでは、上の例題を折りたたむようにした（「例題を見る」で開く）</li>
+      </ul></dd>
       <dt>ver. 2.4.2（2026-12-16）</dt>
       <dd><ul>
         <li>持ち帰りの「試験設計書」ボタンが白い地に白い文字で見えにくかったのを直した</li>
@@ -545,7 +567,7 @@ body.v-guide .grid,body.v-guide #presets,body.v-guide #entry,body.v-guide #scope
 <script>
 /*LOGIC-START*/
 /* 判定ロジック：ここから LOGIC-END までは画面（DOM）に触れない。Node.js から単体で検査できる。 */
-const VERSION={ver:'2.4.2',date:'2026-12-16'};
+const VERSION={ver:'2.4.3',date:'2026-12-17'};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rq=s=>String(s).replace(/[\r\n\t]/g,' ').replace(/[\\"]/g,'\\$&');   // Rの文字列の中に入れる
 const R_RESERVED=['if','else','repeat','while','function','for','next','break','TRUE','FALSE','NULL','Inf','NaN','NA','in','T','F'];
@@ -2130,10 +2152,17 @@ $('#docView').addEventListener('click',e=>{const b=e.target.closest('[data-doc]'
 $('#goDocBar').addEventListener('click',()=>setView('doc'));
 
 /* ---------- 例題 ---------- */
-function markPreset(k){document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));}
+function markPreset(k){document.querySelectorAll('#presets button[data-k]').forEach(b=>b.classList.toggle('on',b.dataset.k===k));}
 function applyPreset(k){writeRaw(Object.assign({nCtrlPer:'',nYear:1,mEvent:'und',ctrlPlace:'all',nLot:2,ctrlKinds:'2'},PRESETS[k].v));markPreset(k);render();}
 $('#presets').insertAdjacentHTML('beforeend',Object.entries(PRESETS).map(([k,p])=>`<button type="button" data-k="${k}">${esc(p.l)}</button>`).join('')+'<small>例題の名前と数値はすべて架空です。</small>');
-$('#presets').addEventListener('click',e=>{const b=e.target.closest('button');if(b)applyPreset(b.dataset.k);});
+$('#presets').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)applyPreset(b.dataset.k);});
+/* スマホでは例題を折りたたむ（押すと開く。例題を選ぶと閉じる） */
+(function(){const p=$('#presets');if(!p)return;const t=document.createElement('button');t.type='button';t.className='pfold';
+const lab=()=>{const o=p.classList.contains('open');t.textContent=o?'例題を閉じる ▴':'例題を見る ▾';t.setAttribute('aria-expanded',String(o));};
+t.addEventListener('click',()=>{p.classList.toggle('open');lab();});
+p.addEventListener('click',e=>{if(e.target.closest('button[data-k]')){p.classList.remove('open');lab();}});
+const s=p.querySelector(':scope>span');if(s)s.after(t);else p.prepend(t);lab();})();
+
 
 /* ---------- 入力の反映（日本語入力の変換中は何もしない。確定したときに反映する） ---------- */
 function onEdit(e){

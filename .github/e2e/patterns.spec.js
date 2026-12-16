@@ -31,7 +31,14 @@ for (const vp of VIEWPORTS) {
         await openView(page, p.path, 'guide');
         await checkLayout(page, L('かんたんガイド'), { mobile: vp.mobile }); await shot(page, L('ガイド'));
         await openView(page, p.path, 'detail');
-        const b = page.locator('#presets button').first();
+        const fold = page.locator('#presets .pfold');
+        if (await fold.isVisible().catch(() => false)) {   // スマホでは例題が折りたたまれている。開いてから選ぶ
+          watch.st.action = '例題の折りたたみを開いた'; await fold.click(); await page.waitForTimeout(200);
+          const all = await page.locator('#presets button[data-k]').count();
+          const vis = await page.locator('#presets button[data-k]:visible').count();
+          if (vis < all) note('bug', '例題が開かない', `例題の折りたたみを開いても、${all} 個中 ${vis} 個しか見えません`, L('詳しい画面'));
+        }
+        const b = page.locator('#presets button[data-k]').first();
         if (await b.count()) { watch.st.action = '最初の例題を押した'; await b.click(); await page.waitForTimeout(500); }
         await checkLayout(page, L('詳しい画面（例題）'), { mobile: vp.mobile }); await shot(page, L('詳しい'));
         if (p.path === '/bio/') {
@@ -46,7 +53,7 @@ for (const vp of VIEWPORTS) {
 for (const p of PAGES) {
   test(`入力の境界値：${p.name}`, async ({ page, watch }) => {
     await openView(page, p.path, 'detail');
-    const presets = page.locator('#presets button');
+    const presets = page.locator('#presets button[data-k]');
     const n = await presets.count();
     for (let i = 0; i < n; i++) {
       await openView(page, p.path, 'detail');
@@ -68,7 +75,7 @@ for (const p of PAGES) {
 
   test(`再読み込み・保存データ：${p.name}`, async ({ page, watch }) => {
     await openView(page, p.path, 'detail');
-    await page.locator('#presets button').nth(1).click().catch(() => {});
+    await page.locator('#presets button[data-k]').nth(1).click().catch(() => {});
     await page.waitForTimeout(400);
     const before = await page.locator('#out').evaluate(e => e.innerText.trim().slice(0, 200)).catch(() => '');
     watch.st.action = '例題を選んだあと再読み込みした';
@@ -93,7 +100,7 @@ for (const p of PAGES) {
 
   test(`すばやい連続操作：${p.name}`, async ({ page, watch }) => {
     await openView(page, p.path, 'detail');
-    const presets = page.locator('#presets button');
+    const presets = page.locator('#presets button[data-k]');
     const n = await presets.count();
     watch.st.action = '例題を間をあけずに次々押した';
     for (let r = 0; r < 3; r++) for (let i = 0; i < n; i++) await presets.nth(i).click({ timeout: 1500, noWaitAfter: true }).catch(() => {});

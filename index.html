@@ -394,6 +394,30 @@ body.v-doc #docv{display:block}
   body.v-doc #docBody .dsec h3,body.v-doc #docBody .dsec h4{break-after:avoid}
   body.v-doc #docBody tr{break-inside:avoid}
 }
+
+/* 2026-12-17：スマホ・タブレットで指で押しやすく／スマホでは例題を折りたたむ */
+.presets .pfold{display:none;font-weight:700}
+@media (max-width:720px),(pointer:coarse){
+  select,input[type=number],input[type=text]{min-height:40px}
+  input[type=checkbox],input[type=radio]{width:20px;height:20px;flex:none}
+  .chk input,.opt input{margin-top:0}
+  .btn{min-height:36px}
+  .ab .docbar select{min-height:36px}
+  footer summary{padding:8px 0}
+}
+@media (max-width:720px){
+  header.top{padding-block:14px 14px}
+  .presets>span{display:none}
+  .presets .pfold{display:inline-flex}
+  .presets:not(.open) button[data-k]:not(.on),.presets:not(.open) small{display:none}
+}
+@media (max-width:720px),(pointer:coarse){
+  .gstepb{min-width:36px;height:36px;font-size:13px}
+  .gsteps{gap:4px}
+}
+@media (max-width:720px){
+  .wrap:has(>#fileMsg[hidden]){padding-block:0}
+}
 </style>
 
 <header class="top">
@@ -559,13 +583,18 @@ body.v-doc #docv{display:block}
 </div>
 <div class="wrap">
 <footer>
-  <div><b>試験設計ナビ ver. 2.0（2026-11-23）試行版</b>　栃木県農業総合研究センター 果樹研究室</div>
+  <div><b>試験設計ナビ ver. 2.0.1（2026-12-17）試行版</b>　栃木県農業総合研究センター 果樹研究室</div>
   <div>判定は、結果欄の「根拠と参照」の文献に沿った標準的な提案です。ナビの答えは出発点です。最終的な設計と解析方法は、試験設計書の段階で、共同研究者や統計の担当者と確かめると安心です。対象範囲外の試験（結果欄の最後を参照）も、同じように相談すると進め方が決まります。このツールの結果を使って生じた損害について、作成者は責任を負いません。</div>
   <div>「根拠と参照」の文献は、ナビの判断のよりどころを示すものです。ナビの説明は要約なので、設計書や論文で根拠として挙げるときは、必ず原典に当たって、該当する箇所を確かめます。</div>
   <div>問い合わせ先：栃木県農業総合研究センター果樹研究室</div>
   <div>例題の名前と数値はすべて架空です。入力した内容はブラウザの中だけで処理され、端末の外には送られません（入力の保存先はこの端末のブラウザです。設計ファイル・野帳のひな形は、この端末にファイルとして保存されます。ひな形のリンクは、押したときにブラウザが声で野帳Pro のページを開くもので、ひな形の中身はサーバーには送られません）。</div>
   <details><summary>変更履歴</summary>
     <dl>
+      <dt>ver. 2.0.1（2026-12-17）</dt>
+      <dd><ul>
+        <li>スマホ・タブレットで、ガイドの番号ボタン・選択欄・チェック・ボタンを指で押しやすい大きさにした</li>
+        <li>スマホでは、上の例題を折りたたむようにした（「例題を見る」で開く）。見出しと操作の間のすき間もなくした</li>
+      </ul></dd>
       <dt>ver. 2.0（2026-11-23）</dt>
       <dd><ul>
         <li>配色を紺・金・朱にした（使い方ガイド・紹介動画と同じ紺）。ホーム画面に追加したときのアイコン・タブのアイコンを付けた（2026-11-25）</li>
@@ -615,7 +644,7 @@ body.v-doc #docv{display:block}
 <script>
 /*LOGIC-START*/
 'use strict';
-const VERSION='2.0', VERSION_DATE='2026-11-23';
+const VERSION='2.0.1', VERSION_DATE='2026-12-17';
 const LETTERS='ABCDEFGH';
 const MAX_COMBO=400;          // 全組合せを作る上限（これを超えると直交表または要因の絞り込みを求める）
 const L9=[[1,1,1,1],[1,2,2,2],[1,3,3,3],[2,1,2,3],[2,2,3,1],[2,3,1,2],[3,1,3,2],[3,2,1,3],[3,3,2,1]];
@@ -3446,7 +3475,7 @@ function loadPreset(key){
   S=toItems(Object.assign(blankState(), JSON.parse(JSON.stringify(PRESETS[key])))); delete S.label; PRESET=key; ITEMSEL=null;
   writeForm(); update();
 }
-function markPreset(){ document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on', b.dataset.k===PRESET)); }
+function markPreset(){ document.querySelectorAll('#presets button[data-k]').forEach(b=>b.classList.toggle('on', b.dataset.k===PRESET)); }
 function writeForm(){
   SVSIG=null; SNSIG=null; { const b=$('#svBox'); if(b) b.innerHTML=''; } subNameSync(); setTimeout(()=>svSync(true),0);   // 前の設計の欄を読まないよう、先に空にする
   document.querySelectorAll('input[name=purpose]').forEach(i=>i.checked=i.value===S.purpose);
@@ -3844,6 +3873,13 @@ function onEdit(e){ if(e && e.isComposing) return;
 
 Object.entries(PRESETS).forEach(([k,p])=>{ const b=document.createElement('button'); b.type='button'; b.textContent=p.label; b.dataset.k=k; b.onclick=()=>{ if(tosOK()) loadPreset(k); }; $('#presets').appendChild(b); });
 $('#presets').insertAdjacentHTML('beforeend','<small>例題の名前と数値はすべて架空です</small>');
+/* スマホでは例題を折りたたむ（押すと開く。例題を選ぶと閉じる） */
+(function(){const p=$('#presets');if(!p)return;const t=document.createElement('button');t.type='button';t.className='pfold';
+const lab=()=>{const o=p.classList.contains('open');t.textContent=o?'例題を閉じる ▴':'例題を見る ▾';t.setAttribute('aria-expanded',String(o));};
+t.addEventListener('click',()=>{p.classList.toggle('open');lab();});
+p.addEventListener('click',e=>{if(e.target.closest('button[data-k]')){p.classList.remove('open');lab();}});
+const s=p.querySelector(':scope>span');if(s)s.after(t);else p.prepend(t);lab();})();
+
 $('#form').addEventListener('input', onEdit);
 $('#form').addEventListener('change', onEdit);
 $('#form').addEventListener('compositionend', ()=>setTimeout(()=>onEdit({type:'compositionend'}),0));

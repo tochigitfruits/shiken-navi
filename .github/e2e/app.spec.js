@@ -47,7 +47,7 @@ for (const p of PAGES) {
 
     test(`${p.name}：詳しい画面で例題をすべて試す`, async ({ page, watch }) => {
       await openView(page, p, 'detail');
-      const presets = page.locator('#presets button');
+      const presets = page.locator('#presets button[data-k]');
       const count = await presets.count();
       expect(count, '例題のボタンがある').toBeGreaterThan(0);
       for (let i = 0; i < count; i++) {
