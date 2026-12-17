@@ -17,7 +17,7 @@ for (const u of URLS) {
     await page.locator('#tosGo').click();
     await freshGoto(page, u.url + '#detail');
     await expect(page.locator('body')).toHaveClass(/\bv-detail\b/, { timeout: 10000 });
-    const b = page.locator('#presets button').first();
+    const b = page.locator('#presets button[data-k]').first();
     watch.st.action = '最初の例題を押した';
     await b.click();
     await expect.poll(() => page.locator('#out').evaluate(e => e.innerText.trim().length), { message: '例題で結果が出る' }).toBeGreaterThan(50);
